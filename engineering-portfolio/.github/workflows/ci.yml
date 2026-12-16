@@ -1,0 +1,47 @@
+name: Build and test portfolio
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpp-build:
+    name: Build C++ tools
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install compiler
+        run: sudo apt-get update && sudo apt-get install -y g++
+      - name: Build LinuxGuard
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic LinuxGuard/src/linuxguard.cpp -o /tmp/linuxguard
+      - name: Build NetShield
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic NetShield/src/netshield.cpp -o /tmp/netshield
+      - name: Smoke test LinuxGuard
+        run: /tmp/linuxguard --top 3
+      - name: Validate NetShield usage handling
+        run: |
+          set +e
+          /tmp/netshield
+          code=$?
+          set -e
+          test "$code" -eq 2
+
+  python-tests:
+    name: LogSentinel tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run unit tests
+        run: python -m unittest discover -s LogSentinel/tests -v
+      - name: Run sample analysis
+        run: |
+          python LogSentinel/src/logsentinel.py analyze LogSentinel/samples/auth.log --threshold 3 --json /tmp/report.json
+          python -m json.tool /tmp/report.json
