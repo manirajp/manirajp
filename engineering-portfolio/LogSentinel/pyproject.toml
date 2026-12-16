@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logsentinel-demo"
+version = "1.0.0"
+description = "Defensive SSH authentication log triage utility"
+requires-python = ">=3.9"
+
+[project.scripts]
+logsentinel = "logsentinel:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["logsentinel"]
