@@ -1,0 +1,19 @@
+# C/C++ build outputs
+*.o
+*.a
+*.so
+/linuxguard
+/netshield
+/build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local reports and logs
+report.json
+*.log
+.DS_Store
